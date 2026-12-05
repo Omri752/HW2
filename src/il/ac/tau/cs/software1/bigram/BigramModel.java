@@ -153,7 +153,7 @@ public class BigramModel {
         String counts_file_name = fileName + COUNTS_FILE_SUFFIX;
         BufferedWriter v_bufferedWriter = new BufferedWriter(new FileWriter(voc_file_name));
         BufferedWriter c_bufferedWriter = new BufferedWriter(new FileWriter(counts_file_name));
-        String line_separator = System.lineSeparator();
+        String line_separator = "\n";
 
         v_bufferedWriter.write(mVocabulary.length + " words" + line_separator);
         for (int i = 0 ; i < mVocabulary.length ; i++) {
@@ -176,6 +176,28 @@ public class BigramModel {
      */
     public void loadModel(String fileName) throws IOException { // Question 4
         // TODO: implement
+        BufferedReader vocReader = new BufferedReader(new FileReader(fileName + VOC_FILE_SUFFIX));
+        String firstLine = vocReader.readLine();
+        String[] firstSplit = firstLine.split(" ");
+        int n = Integer.parseInt(firstSplit[0]);
+        mVocabulary = new String[n];
+        String line;
+        while ((line = vocReader.readLine()) != null) {
+            String[] lineParts = line.split(",", 2);
+            int i = Integer.parseInt(lineParts[0]);
+            mVocabulary[i] = lineParts[1];
+            }
+        vocReader.close();
+        mBigramCounts = new int[n][n];
+        BufferedReader countsReader = new BufferedReader(new FileReader(fileName + COUNTS_FILE_SUFFIX));
+        while ((line = countsReader.readLine()) != null) {
+            String[] lineParts = line.split("[,:]");
+            int j = Integer.parseInt(lineParts[0]);
+            int k = Integer.parseInt(lineParts[1]);
+            int l = Integer.parseInt(lineParts[2]);
+            mBigramCounts[j][k] = l;
+            }
+        countsReader.close();
     }
 
     /*
@@ -186,7 +208,19 @@ public class BigramModel {
      */
     public boolean isLegalSentence(String sentence) { // Question 5
         // TODO: implement
-        return false;
+        if (sentence.isEmpty()){
+            return true;
+        }
+        String [] word_list = sentence.split(" ");
+        if (word_list.length == 1){
+            return (getWordIndex(word_list[0]) != ELEMENT_NOT_FOUND);
+            }
+        for (int i = 0; i < word_list.length - 1; i++){
+            if(getBigramCount(word_list[i], word_list[i+1]) == 0){
+                return false;
+            }
+        }
+        return true;
     }
 
     ///////////////////////////////////////////////////////////////////////////
